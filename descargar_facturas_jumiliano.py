@@ -8,7 +8,7 @@ EMAIL = "silicatosarg@yahoo.com.ar"
 PASSWORD = "2024972"
 
 # Carpeta de descargas
-CARPETA_DESCARGAS = r"C:\Users\Gabriela\Documents\Facturas de servicios\JUMILIANO\facturas"
+CARPETA_DESCARGAS = r"D:\Sil\Automatizaciones\Facturas de servicios\JUMILIANO\facturas"
 
 async def main():
     os.makedirs(CARPETA_DESCARGAS, exist_ok=True)
@@ -39,16 +39,17 @@ async def main():
         for fila in todas_filas:
             boton_descarga = await fila.query_selector("button.flex")
             if boton_descarga:
-                filas_con_pdf.append(fila)
+                numero_factura = await fila.eval_on_selector("td:nth-child(1)", "el => el.innerText.trim()")
+                # Solo facturas que empiezan con "A"
+                if numero_factura.startswith("A"):
+                    filas_con_pdf.append((fila, numero_factura, boton_descarga))
 
-        print(f"Se encontraron {len(filas_con_pdf)} filas con facturas.")
+        print(f"Se encontraron {len(filas_con_pdf)} facturas que empiezan con A.")
 
-        # Tomar solo las últimas 4 facturas
-        ultimas_4 = filas_con_pdf[-4:]
+        # Tomar las primeras 4 (más nuevas, porque ya están de arriba hacia abajo)
+        ultimas_4 = filas_con_pdf[:4]
 
-        for fila in ultimas_4:
-            boton_descarga = await fila.query_selector("button.flex")
-            numero_factura = await fila.eval_on_selector("td:nth-child(1)", "el => el.innerText.trim()")
+        for fila, numero_factura, boton_descarga in ultimas_4:
             nombre_archivo = f"JUMILIANO_{numero_factura}.pdf"
             ruta_archivo = os.path.join(CARPETA_DESCARGAS, nombre_archivo)
 
